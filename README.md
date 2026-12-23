@@ -46,8 +46,7 @@ The test framework is `@benchristel/taste`. For more information, see [@benchris
 pnpm build
 ```
 
-This outputs files in the `dist` directory, which is symlinked to `docs`
-for easy deployment to GitHub Pages.
+This outputs files in the `dist` directory.
 
 To [smoketest](<https://en.wikipedia.org/wiki/Smoke_testing_(electrical)>) your production build locally before deploying it, run:
 
@@ -59,6 +58,5 @@ This runs an HTTP server (via [`vite preview`](https://vitejs.dev/guide/cli.html
 
 ## Deploying
 
-To deploy your built app to GitHub Pages, go to the `Pages` tab of your repo's settings and change the directory to deploy from to `/docs`.
-
-This template repo is deployed at https://benchristel.github.io/preact-typescript-vite-taste/
+In the repository's **Settings → Pages**, set the source to **GitHub Actions**.
+Every push to `main` builds the app and deploys it to GitHub Pages if the build succeeds. You can also run the Deploy workflow manually.
