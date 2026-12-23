@@ -1,3 +1,12 @@
+import {z} from "zod"
+
+const weatherResponse = z.object({
+  daily: z.object({
+    time: z.array(z.iso.date()),
+    temperature_2m_mean: z.array(z.number().nullable()),
+  }).refine(daily => daily.time.length === daily.temperature_2m_mean.length),
+})
+
 export const regions = [
   {name: "London, UK", latitude: 51.5072, longitude: -0.1276},
   {name: "New York, USA", latitude: 40.7128, longitude: -74.006},
@@ -13,12 +22,16 @@ export async function fetchWeather(region: typeof regions[number], signal: Abort
   const params = new URLSearchParams({latitude: String(region.latitude), longitude: String(region.longitude), start_date: "2015-01-01", end_date: "2024-12-31", daily: "temperature_2m_mean", timezone: "auto"})
   const response = await fetch(`https://archive-api.open-meteo.com/v1/archive?${params}`, {signal})
   if (!response.ok) throw new Error(`Weather service returned ${response.status}`)
-  const result = await response.json()
-  const daily = result.daily
-  if (!daily || !Array.isArray(daily.time) || !Array.isArray(daily.temperature_2m_mean)) throw new Error("Weather data is unavailable")
-  const observations: Observation[] = daily.time.flatMap((date: string, i: number) => {
+  return parseWeather(await response.json())
+}
+
+export function parseWeather(payload: unknown): Observation[] {
+  const result = weatherResponse.safeParse(payload)
+  if (!result.success) throw new Error("Weather data is unavailable")
+  const daily = result.data.daily
+  const observations: Observation[] = daily.time.flatMap((date, i) => {
     const temperature = daily.temperature_2m_mean[i]
-    return typeof temperature === "number" ? [{month: months[Number(date.slice(5, 7)) - 1], temperature}] : []
+    return temperature !== null ? [{month: months[Number(date.slice(5, 7)) - 1], temperature}] : []
   })
   if (!observations.length) throw new Error("No temperature observations were returned")
   return observations
