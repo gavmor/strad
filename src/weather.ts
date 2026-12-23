@@ -6,6 +6,7 @@ export const regions = [
   {name: "Cape Town, South Africa", latitude: -33.9249, longitude: 18.4241},
 ]
 export const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+export type Region = typeof regions[number]
 export type Observation = {month: string; temperature: number}
 
 export async function fetchWeather(region: typeof regions[number], signal: AbortSignal): Promise<Observation[]> {
