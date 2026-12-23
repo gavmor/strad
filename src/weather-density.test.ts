@@ -1,4 +1,4 @@
-import {densityCurves, interpolateCurves, pairCurves, temperatureExtent} from "./weather-density"
+import {densityCurves, interpolateCurves, pairCurves} from "./weather-density"
 
 test("weather density transitions", {
   async "sample both locations on one grid and preserve transition endpoints"() {
@@ -15,8 +15,5 @@ test("weather density transitions", {
     const middle = interpolateCurves(paired, 0.5)
     expect(middle[50].density, equals, (first[50].density + last[50].density) / 2)
     expect(pairCurves(old, next, extent).find(point => point.month === "Feb")!.to, equals, 0)
-  },
-  "uses a nonzero domain for constant temperatures"() {
-    expect(temperatureExtent([{month: "Jan", temperature: 10}]), equals, [5, 15])
   },
 })

@@ -15,6 +15,10 @@ export const regions = [
   {name: "Cape Town, South Africa", latitude: -33.9249, longitude: 18.4241},
 ]
 export const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+// Global air-temperature range; the fixed bandwidth bounds a Gaussian density below 0.2.
+export const temperatureDomain: [number, number] = [-90, 60]
+export const densityBandwidth = 2
+export const densityLimit = 0.2
 export type Region = typeof regions[number]
 export type Observation = {month: string; temperature: number}
 

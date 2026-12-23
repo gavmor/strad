@@ -3,16 +3,13 @@ import {useEffect, useRef, useState} from "preact/hooks"
 import embed, {Result} from "vega-embed"
 import {changeset} from "vega"
 import {chartSpec, densityChartSpec} from "./chart-spec"
-import {CurvePoint, densityCurves, Extent, interpolateCurves, pairCurves, temperatureExtent} from "./weather-density"
-import {Observation} from "./weather"
+import {CurvePoint, densityCurves, interpolateCurves, pairCurves} from "./weather-density"
+import {Observation, temperatureDomain} from "./weather"
 
 type Size = {width: number; height: number}
 type ChartState = {
   result: Result
   points: CurvePoint[]
-  grid: Extent
-  domain: Extent
-  densityLimit: number
   progress: number
   frame: number
   generation: number
@@ -55,7 +52,7 @@ function DataChart({data, size, onError}: {data: Observation[]; size: Size; onEr
     let disposed = false
     ready.current = embed(chart.current!, densityChartSpec(size), {actions: false, renderer: "svg"}).then(result => {
       if (disposed) {result.finalize(); return null}
-      const next: ChartState = {result, points: [], grid: [0, 0], domain: [0, 0], densityLimit: 1, progress: 1, frame: 0, generation: 0, pending: Promise.resolve()}
+      const next: ChartState = {result, points: [], progress: 1, frame: 0, generation: 0, pending: Promise.resolve()}
       state.current = next
       return next
     })
@@ -83,27 +80,17 @@ function DataChart({data, size, onError}: {data: Observation[]; size: Size; onEr
       cancelAnimationFrame(current.frame)
       await current.pending
       if (cancelled || generation !== current.generation) return
-      const targetDomain = temperatureExtent(data)
-      const grid: Extent = current.points.length
-        ? [Math.min(current.grid[0], targetDomain[0]), Math.max(current.grid[1], targetDomain[1])]
-        : targetDomain
-      const target = await densityCurves(data, grid)
+      const target = await densityCurves(data, temperatureDomain)
       if (cancelled || generation !== current.generation) return
       const previous = current.points.length ? interpolateCurves(current.points, current.progress) : target
-      const points = pairCurves(previous, target, grid)
-      const targetLimit = Math.max(...target.map(point => point.density), 0.000001)
-      const startDomain = current.points.length ? current.domain : targetDomain
-      const startLimit = current.points.length ? current.densityLimit : targetLimit
+      const points = pairCurves(previous, target, temperatureDomain)
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
       const duration = current.points.length && !reduced ? 500 : 0
       current.points = points
-      current.grid = grid
       current.progress = duration ? 0 : 1
       const setFrame = (progress: number) => {
         current.progress = progress
-        current.domain = [startDomain[0] + (targetDomain[0] - startDomain[0]) * progress, startDomain[1] + (targetDomain[1] - startDomain[1]) * progress]
-        current.densityLimit = startLimit + (targetLimit - startLimit) * progress
-        return current.result.view.signal("progress", progress).signal("low", current.domain[0]).signal("high", current.domain[1]).signal("densityLimit", current.densityLimit).runAsync()
+        return current.result.view.signal("progress", progress).runAsync()
       }
       current.result.view.change("curves", changeset().remove(() => true).insert(points)).resize()
       current.pending = setFrame(current.progress)
@@ -130,11 +117,17 @@ function DataChart({data, size, onError}: {data: Observation[]; size: Size; onEr
 }
 
 export function WeatherChart({data, loading, onError}: {data: Observation[]; loading: boolean; onError: () => void}) {
-  const [size, setSize] = useState({width: window.innerWidth, height: window.innerHeight})
+  const shell = useRef<HTMLDivElement>(null)
+  const [size, setSize] = useState({width: 0, height: 0})
   useEffect(() => {
-    const resize = () => setSize({width: window.innerWidth, height: window.innerHeight})
-    window.addEventListener("resize", resize)
-    return () => window.removeEventListener("resize", resize)
+    const observer = new ResizeObserver(([entry]) => {
+      const {width, height} = entry.contentRect
+      setSize(current => current.width === width && current.height === height ? current : {width, height})
+    })
+    observer.observe(shell.current!)
+    return () => observer.disconnect()
   }, [])
-  return loading ? <LoadingChart size={size} onError={onError} /> : <DataChart data={data} size={size} onError={onError} />
+  return <div ref={shell} class="chart-shell">
+    {size.width > 0 && size.height > 0 && (loading ? <LoadingChart size={size} onError={onError} /> : <DataChart data={data} size={size} onError={onError} />)}
+  </div>
 }

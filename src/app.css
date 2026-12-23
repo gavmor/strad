@@ -1,13 +1,14 @@
 * { box-sizing: border-box; }
-html, body, #app { min-height: 100%; margin: 0; }
-body { background: #12241f; color: #f0f3e8; font-family: Arial, Helvetica, sans-serif; }
-main { min-height: 100vh; display: flex; flex-direction: column; padding: 0 4vw; }
-header { height: 70px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #35473f; }
+html, body { height: 100%; margin: 0; }
+body { height: 100dvh; display: flex; flex-direction: column; background: #12241f; color: #f0f3e8; font-family: Arial, Helvetica, sans-serif; }
+#app { flex: 1; min-height: 0; }
+main { height: 100%; display: flex; flex-direction: column; padding: 0 4vw; }
+header { height: 70px; flex: none; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #35473f; }
 .brand { display: flex; gap: 10px; align-items: center; font-size: 25px; font-weight: bold; letter-spacing: -1px; }
 .brand-mark { color: #b6dbb2; font-size: 35px; font-weight: normal; }
 .brand-dot { color: #b6dbb2; }
 .header-note, .eyebrow, label, footer { font-size: 10px; letter-spacing: .14em; font-weight: bold; color: #8fa59a; }
-.chart-heading { display: flex; justify-content: space-between; align-items: end; gap: 24px; padding-top: 30px; }
+.chart-heading { flex: none; display: flex; justify-content: space-between; align-items: end; gap: 24px; padding-top: 30px; }
 .eyebrow { color: #c3d6c2; }
 .eyebrow span { color: #728c7d; padding: 0 8px; }
 h1 { font-family: Georgia, serif; font-weight: normal; font-size: clamp(28px, 3.5vw, 48px); letter-spacing: -.04em; margin: 12px 0 8px; }
@@ -18,13 +19,14 @@ select { color: #edf2e8; background: #1c342a; border: 1px solid #496052; border-
 .region-controls button { color: #c5d9c8; background: transparent; border: 1px solid #496052; border-radius: 3px; padding: 8px; cursor: pointer; }
 .region-controls button:disabled { opacity: .6; cursor: wait; }
 .location-message { color: #f2bcb2; font-size: 12px; max-width: 220px; }
-.visualization { flex: 1; min-height: 260px; display: flex; align-items: center; justify-content: center; overflow-x: auto; position: relative; }
+.visualization { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; position: relative; }
+.chart-shell { width: 100%; height: 100%; min-height: 0; display: flex; align-items: center; justify-content: safe center; overflow-x: auto; overflow-y: hidden; }
 .chart { max-width: 100%; }
 .status { position: absolute; z-index: 1; color: #eff6ee; font-size: 14px; text-align: center; background: #12241fe8; border: 1px solid #496052; border-radius: 4px; padding: 14px 20px; pointer-events: none; }
 .status small { display: block; margin-top: 6px; color: #a9bdb0; font-size: 11px; }
 .error { color: #f2bcb2; }
-footer { min-height: 55px; border-top: 1px solid #35473f; display: flex; align-items: center; justify-content: space-between; gap: 15px; letter-spacing: .08em; }
+footer { min-height: 55px; flex: none; border-top: 1px solid #35473f; display: flex; align-items: center; justify-content: space-between; gap: 15px; letter-spacing: .08em; }
 footer span:first-child { text-transform: none; letter-spacing: 0; font-weight: normal; font-size: 12px; }
 .legend-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #a8d5bd; margin-right: 8px; }
 a { color: #c5d9c8; }
-@media (max-width: 650px) { main { padding: 0 18px; } .header-note { display: none; } .chart-heading { align-items: start; flex-direction: column; padding-top: 22px; } .region-controls, label { width: 100%; } footer { align-items: start; flex-direction: column; justify-content: center; padding: 14px 0; } .visualization { justify-content: flex-start; } }
+@media (max-width: 650px) { main { padding: 0 18px; } .header-note { display: none; } .chart-heading { align-items: start; flex-direction: column; padding-top: 22px; } .region-controls, label { width: 100%; } footer { align-items: start; flex-direction: column; justify-content: center; padding: 14px 0; } .chart-shell { justify-content: flex-start; } }

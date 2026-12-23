@@ -1,5 +1,5 @@
 import * as vega from "vega"
-import {months, Observation} from "./weather"
+import {densityBandwidth, months, Observation} from "./weather"
 
 export type Extent = [number, number]
 export type DensityPoint = {month: string; temperature: number; density: number}
@@ -7,23 +7,12 @@ export type CurvePoint = {month: string; temperature: number; from: number; to: 
 
 const steps = 100
 
-export function temperatureExtent(data: Observation[]): Extent {
-  let min = Infinity, max = -Infinity
-  for (const {temperature} of data) {
-    min = Math.min(min, temperature)
-    max = Math.max(max, temperature)
-  }
-  const low = Math.floor(min / 5) * 5
-  const high = Math.ceil(max / 5) * 5
-  return low === high ? [low - 5, high + 5] : [low, high]
-}
-
 export async function densityCurves(data: Observation[], extent: Extent): Promise<DensityPoint[]> {
   const runtime = vega.parse({
     $schema: "https://vega.github.io/schema/vega/v6.json",
     data: [
       {name: "weather", values: data},
-      {name: "density", source: "weather", transform: [{type: "kde", field: "temperature", groupby: ["month"], extent, steps, as: ["temperature", "density"]}]},
+      {name: "density", source: "weather", transform: [{type: "kde", field: "temperature", groupby: ["month"], bandwidth: densityBandwidth, extent, steps, as: ["temperature", "density"]}]},
     ],
   })
   const view = new vega.View(runtime, {renderer: "none"})
