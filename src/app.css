@@ -14,12 +14,17 @@ h1 { font-family: Georgia, serif; font-weight: normal; font-size: clamp(28px, 3.
 p { color: #9eaea4; font-size: 14px; margin: 0; }
 label { display: flex; flex-direction: column; gap: 9px; min-width: 200px; }
 select { color: #edf2e8; background: #1c342a; border: 1px solid #496052; border-radius: 3px; padding: 11px; font-size: 14px; }
+.region-controls { display: flex; flex-direction: column; align-items: stretch; gap: 8px; min-width: 200px; }
+.region-controls button { color: #c5d9c8; background: transparent; border: 1px solid #496052; border-radius: 3px; padding: 8px; cursor: pointer; }
+.region-controls button:disabled { opacity: .6; cursor: wait; }
+.location-message { color: #f2bcb2; font-size: 12px; max-width: 220px; }
 .visualization { flex: 1; min-height: 260px; display: flex; align-items: center; justify-content: center; overflow-x: auto; position: relative; }
 .chart { max-width: 100%; }
-.status { position: absolute; color: #a9bdb0; font-size: 14px; }
+.status { position: absolute; z-index: 1; color: #eff6ee; font-size: 14px; text-align: center; background: #12241fe8; border: 1px solid #496052; border-radius: 4px; padding: 14px 20px; pointer-events: none; }
+.status small { display: block; margin-top: 6px; color: #a9bdb0; font-size: 11px; }
 .error { color: #f2bcb2; }
 footer { min-height: 55px; border-top: 1px solid #35473f; display: flex; align-items: center; justify-content: space-between; gap: 15px; letter-spacing: .08em; }
 footer span:first-child { text-transform: none; letter-spacing: 0; font-weight: normal; font-size: 12px; }
 .legend-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #a8d5bd; margin-right: 8px; }
 a { color: #c5d9c8; }
-@media (max-width: 650px) { main { padding: 0 18px; } .header-note { display: none; } .chart-heading { align-items: start; flex-direction: column; padding-top: 22px; } label { width: 100%; } footer { align-items: start; flex-direction: column; justify-content: center; padding: 14px 0; } .visualization { justify-content: flex-start; } }
+@media (max-width: 650px) { main { padding: 0 18px; } .header-note { display: none; } .chart-heading { align-items: start; flex-direction: column; padding-top: 22px; } .region-controls, label { width: 100%; } footer { align-items: start; flex-direction: column; justify-content: center; padding: 14px 0; } .visualization { justify-content: flex-start; } }

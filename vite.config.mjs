@@ -1,19 +1,14 @@
 import {defineConfig} from "vite"
-import inject from "@rollup/plugin-inject"
+import {injectPlugin} from "rolldown/plugins"
 
 export default defineConfig({
-  // Base path for references to asset files in the built code.
-  // Setting this to empty causes assets to be imported from a
-  // relative path, which is necessary if your app is deployed
-  // to a subdirectory (e.g. https://benchristel.github.io/my-app/)
-  base: "",
-  esbuild: {
-    jsxFactory: "h",
-    jsxFragment: "Fragment",
+  // Relative assets work both locally and under a GitHub Pages subpath.
+  base: "./",
+  oxc: {
+    jsx: {runtime: "classic", pragma: "h", pragmaFrag: "Fragment"},
   },
   plugins: [
-    inject({
-      include: "src/**/*.{ts,tsx,js,jsx}",
+    injectPlugin({
       test: ["@benchristel/taste", "test"],
       expect: ["@benchristel/taste", "expect"],
       is: ["@benchristel/taste", "is"],
@@ -21,7 +16,7 @@ export default defineConfig({
       not: ["@benchristel/taste", "not"],
       which: ["@benchristel/taste", "which"],
       debug: ["@benchristel/taste", "debug"],
-    }),
+    }, {include: "src/**/*.{ts,tsx,js,jsx}"}),
   ],
   resolve: {
     alias: {

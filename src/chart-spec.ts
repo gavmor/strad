@@ -1,0 +1,31 @@
+import type {TopLevelSpec} from "vega-lite"
+import {months, Observation} from "./weather"
+
+export function chartSpec(data: Observation[], loading: boolean, size: {width: number; height: number}): TopLevelSpec {
+  const temperatures = data.map(item => item.temperature)
+  const extent: [number, number] = loading
+    ? [-20, 40]
+    : [Math.floor(Math.min(...temperatures) / 5) * 5, Math.ceil(Math.max(...temperatures) / 5) * 5]
+  const illustration = loading ? months.flatMap((month, m) => Array.from({length: 40}, (_, i) => ({month, m, i}))) : []
+  return {
+    $schema: "https://vega.github.io/schema/vega-lite/v6.json",
+    data: {values: loading ? illustration : data},
+    params: loading ? [{name: "phase", value: 0}] : [],
+    transform: [
+      ...(loading ? [{calculate: "10 + 9 * sin(datum.m * 0.524 - 1.57) + 9 * sin(datum.i * 2.399 + phase + datum.m * 0.22) + 3 * sin(datum.i * 0.7 - phase * 0.7)", as: "temperature"}] : []),
+      {density: "temperature", groupby: ["month"], extent, steps: 100, as: ["temperature", "density"]},
+    ],
+    spacing: 0,
+    facet: {column: {field: "month", type: "ordinal", sort: months, header: {title: null, labelOrient: "bottom", labelPadding: 14, labelColor: "#b2bdb8", labelFontSize: 12}}},
+    spec: {
+      width: Math.max(28, Math.floor((size.width * 0.92 - 105) / 12)),
+      height: Math.max(200, size.height - (size.width <= 650 ? 390 : 320)),
+      mark: {type: "area", orient: "horizontal", color: "#a8d5bd", opacity: loading ? 0.35 : 0.88},
+      encoding: {
+        x: {field: "density", type: "quantitative", stack: "center", axis: null},
+        y: {field: "temperature", type: "quantitative", title: loading ? null : "DAILY MEAN TEMPERATURE (°C)", scale: {domain: extent}, axis: loading ? null : {grid: true, gridColor: "#293c36", domain: false, ticks: false, labelColor: "#91a49a", titleColor: "#91a49a", titlePadding: 20, labelPadding: 8}},
+      },
+    },
+    config: {background: "transparent", view: {stroke: null}, font: "Arial"},
+  }
+}

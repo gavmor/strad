@@ -2,10 +2,7 @@
 
 ## Setup
 
-1. Click the "Use this template" button on GitHub
-2. Clone the created repo
-3. If this is your first ever JavaScript project, welcome! See [setting up a JavaScript development environment](https://gist.github.com/benchristel/ede6615bf1c6cf91fd5cda70f02f57d7) to get started.
-4. Run the one-time setup script to install dependencies and git hooks:
+Install Node.js 22.13 or later and pnpm 11.5.0, then run the one-time setup script to install dependencies and git hooks:
    ```
    pnpm setup
    ```
@@ -46,7 +43,7 @@ The test framework is `@benchristel/taste`. For more information, see [@benchris
 pnpm build
 ```
 
-This outputs files in the `dist` directory.
+This outputs files in the ignored `dist` directory; build artifacts are not committed.
 
 To [smoketest](<https://en.wikipedia.org/wiki/Smoke_testing_(electrical)>) your production build locally before deploying it, run:
 
