@@ -1,6 +1,32 @@
 import type {TopLevelSpec} from "vega-lite"
 import {months, Observation} from "./weather"
 
+export function densityChartSpec(size: {width: number; height: number}): TopLevelSpec {
+  return {
+    $schema: "https://vega.github.io/schema/vega-lite/v6.json",
+    data: {name: "curves"},
+    params: [
+      {name: "progress", value: 1},
+      {name: "low", value: -20},
+      {name: "high", value: 40},
+      {name: "densityLimit", value: 1},
+    ],
+    transform: [{calculate: "datum.from + (datum.to - datum.from) * progress", as: "density"}],
+    spacing: 0,
+    facet: {column: {field: "month", type: "ordinal", sort: months, header: {title: null, labelOrient: "bottom", labelPadding: 14, labelColor: "#b2bdb8", labelFontSize: 12}}},
+    spec: {
+      width: Math.max(28, Math.floor((size.width * 0.92 - 105) / 12)),
+      height: Math.max(200, size.height - (size.width <= 650 ? 390 : 320)),
+      mark: {type: "area", orient: "horizontal", color: "#a8d5bd", opacity: 0.88},
+      encoding: {
+        x: {field: "density", type: "quantitative", stack: "center", axis: null, scale: {domain: {expr: "[0, densityLimit]"}}},
+        y: {field: "temperature", type: "quantitative", title: "DAILY MEAN TEMPERATURE (°C)", scale: {domain: {expr: "[low, high]"}}, axis: {grid: true, gridColor: "#293c36", domain: false, ticks: false, labelColor: "#91a49a", titleColor: "#91a49a", titlePadding: 20, labelPadding: 8}},
+      },
+    },
+    config: {background: "transparent", view: {stroke: null}, font: "Arial"},
+  }
+}
+
 export function chartSpec(data: Observation[], loading: boolean, size: {width: number; height: number}): TopLevelSpec {
   const temperatures = data.map(item => item.temperature)
   const extent: [number, number] = loading

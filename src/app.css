@@ -19,8 +19,7 @@ select { color: #edf2e8; background: #1c342a; border: 1px solid #496052; border-
 .region-controls button:disabled { opacity: .6; cursor: wait; }
 .location-message { color: #f2bcb2; font-size: 12px; max-width: 220px; }
 .visualization { flex: 1; min-height: 260px; display: flex; align-items: center; justify-content: center; overflow-x: auto; position: relative; }
-.chart { max-width: 100%; display: grid; }
-.chart > div { grid-area: 1 / 1; }
+.chart { max-width: 100%; }
 .status { position: absolute; z-index: 1; color: #eff6ee; font-size: 14px; text-align: center; background: #12241fe8; border: 1px solid #496052; border-radius: 4px; padding: 14px 20px; pointer-events: none; }
 .status small { display: block; margin-top: 6px; color: #a9bdb0; font-size: 11px; }
 .error { color: #f2bcb2; }
