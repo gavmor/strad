@@ -1,18 +1,17 @@
 import "./test-results.css"
 
-if ((import.meta as any).env.DEV) {
-  ;(import.meta as any).glob("./**/*.test.*", {eager: true})
+if (import.meta.env.DEV) {
+  import.meta.glob("./**/*.test.*", {eager: true})
   import("@benchristel/taste")
-    .then(({getAllTests, runTests, formatTestResultsAsText}) =>
-      runTests(getAllTests()).then(formatTestResultsAsText),
-    )
-    .then((results: string) => {
-      const resultsElement = document.getElementById("test-results")
-      resultsElement!.innerText = results
-      resultsElement!.setAttribute(
-        "class",
-        results.includes("fail") ? "fail" : "pass",
-      )
+    .then(async ({getAllTests, runTests, formatTestResultsAsText}) => {
+      const results = await runTests(getAllTests())
+      const resultsElement = document.getElementById("test-results")!
+      resultsElement.innerText = formatTestResultsAsText(results)
+      resultsElement.className = results.results.some(result => result.error) ? "fail" : "pass"
     })
-    .catch(console.error)
+    .catch(error => {
+      const resultsElement = document.getElementById("test-results")!
+      resultsElement.innerText = String(error)
+      resultsElement.className = "fail"
+    })
 }

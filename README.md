@@ -4,7 +4,7 @@
 
 Install Node.js 22.13 or later and pnpm 11.5.0, then run the one-time setup script to install dependencies and git hooks:
    ```
-   pnpm setup
+   pnpm run setup
    ```
 
 ## Development
@@ -29,11 +29,11 @@ pnpm ts
 - The tests and test report are completely removed from production builds.
 - You can write tests in-source, or in files named `*.test.*`, e.g. `example.test.ts`. The test file pattern is configured in `src/test-results.ts`.
 
-The test framework is `@benchristel/taste`. For more information, see [@benchristel/taste on NPM](https://www.npmjs.com/package/@benchristel/taste).
+The test framework is `@benchristel/taste`. For more information, see [@benchristel/taste on NPM](https://www.npmjs.com/package/@benchristel/taste). Run `pnpm test` to run tests in Node. It loads source modules and test files except the browser bootstrap modules (`src/index.tsx` and `src/test-results.ts`); tests requiring browser APIs still need a browser.
 
 ### Formatting
 
-- Files get auto-formatted when you commit, so you'll never check in inconsistently-formatted code. To disable this behavior, delete `.husky/pre-commit`.
+- The pre-commit hook runs TypeScript, Oxlint, and Taste against the working tree. Run the same checks with `pnpm check`.
 - To format all files, run `pnpm format`.
 - The code formatter is `prettier`. See `.prettierrc` for configuration.
 
